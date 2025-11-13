@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор квадратных уравнений с решением</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .input-group {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        input {
+            width: 80px;
+            padding: 8px;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        button {
+            padding: 12px 25px;
+            margin: 10px 0;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #005a87;
+        }
+        .solution {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 5px;
+            background: #f5f5f5;
+            border-left: 4px solid #007cba;
+        }
+        .step {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 3px;
+        }
+        .formula {
+            font-family: "Times New Roman", serif;
+            font-size: 18px;
+            margin: 10px 0;
+            padding: 8px;
+            background: #fffde7;
+            border-left: 3px solid #ffd54f;
+        }
+        .answer {
+            font-weight: bold;
+            color: #2e7d32;
+            font-size: 18px;
+            margin: 15px 0;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 3px;
+        }
+        .error {
+            color: #c62828;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h2>🧮 Калькулятор квадратных уравнений с решением</h2>
+    <p>Введите коэффициенты уравнения ax² + bx + c = 0</p>
+    
+    <div class="input-group">
+        <input type="number" id="a" placeholder="a" value="2">
+        <span>x² + </span>
+        <input type="number" id="b" placeholder="b" value="-5">
+        <span>x + </span>
+        <input type="number" id="c" placeholder="c" value="-3">
+        <span> = 0</span>
+    </div>
+    
+    <button onclick="solveEquation()">Решить уравнение</button>
+    
+    <div id="solution" class="solution"></div>
+
+    <script>
+        function solveEquation() {
+            // Получаем коэффициенты
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const c = parseFloat(document.getElementById('c').value);
+            
+            const solutionDiv = document.getElementById('solution');
+            let solutionHTML = '<h3>📝 Пошаговое решение:</h3>';
+            
+            // Проверка на число
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                solutionDiv.innerHTML = '<div class="error">Введите все коэффициенты!</div>';
+                return;
+            }
+            
+            // Шаг 1: Записываем уравнение
+            solutionHTML += `<div class="step">
+                <strong>Шаг 1: Исходное уравнение</strong>
+                <div class="formula">${formatEquation(a, b, c)} = 0</div>
+            </div>`;
+            
+            // Проверка на линейное уравнение
+            if (a === 0) {
+                if (b === 0) {
+                    if (c === 0) {
+                        solutionHTML += `<div class="answer">Уравнение имеет бесконечно много решений (тождество)</div>`;
+                    } else {
+                        solutionHTML += `<div class="answer">Уравнение не имеет решений (противоречие)</div>`;
+                    }
+                } else {
+                    const x = -c / b;
+                    solutionHTML += `<div class="step">
+                        <strong>Шаг 2: Это линейное уравнение</strong>
+                        <div class="formula">${b}x + ${c} = 0</div>
+                        <div class="formula">x = -${c} / ${b} = ${x.toFixed(4)}</div>
+                    </div>`;
+                    solutionHTML += `<div class="answer">✅ Ответ: x = ${x.toFixed(4)}</div>`;
+                }
+                solutionDiv.innerHTML = solutionHTML;
+                return;
+            }
+            
+            // Шаг 2: Вычисляем дискриминант
+            const D = b * b - 4 * a * c;
+            
+            solutionHTML += `<div class="step">
+                <strong>Шаг 2: Вычисляем дискриминант</strong>
+                <div class="formula">D = b² - 4ac</div>
+                <div class="formula">D = (${b})² - 4 × ${a} × ${c}</div>
+                <div class="formula">D = ${b*b} - ${4*a*c}</div>
+                <div class="formula">D = ${D}</div>
+            </div>`;
+            
+            let rootsHTML = '';
+            
+            if (D > 0) {
+                // Два различных корня
+                const x1 = (-b + Math.sqrt(D)) / (2 * a);
+                const x2 = (-b - Math.sqrt(D)) / (2 * a);
+                
+                rootsHTML = `<div class="step">
+                    <strong>Шаг 3: D > 0, два различных корня</strong>
+                    <div class="formula">x = (-b ± √D) / (2a)</div>
+                    <div class="formula">x₁ = (${-b} + √${D}) / (2 × ${a})</div>
+                    <div class="formula">x₁ = (${-b} + ${Math.sqrt(D).toFixed(4)}) / ${2*a}</div>
+                    <div class="formula">x₁ = ${(-b + Math.sqrt(D)).toFixed(4)} / ${2*a} = ${x1.toFixed(4)}</div>
+                    <br>
+                    <div class="formula">x₂ = (${-b} - √${D}) / (2 × ${a})</div>
+                    <div class="formula">x₂ = (${-b} - ${Math.sqrt(D).toFixed(4)}) / ${2*a}</div>
+                    <div class="formula">x₂ = ${(-b - Math.sqrt(D)).toFixed(4)} / ${2*a} = ${x2.toFixed(4)}</div>
+                </div>`;
+                
+                solutionHTML += rootsHTML;
+                solutionHTML += `<div class="answer">✅ Ответ: x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}</div>`;
+                
+            } else if (D === 0) {
+                // Один корень
+                const x = -b / (2 * a);
+                
+                rootsHTML = `<div class="step">
+                    <strong>Шаг 3: D = 0, один корень (кратности 2)</strong>
+                    <div class="formula">x = -b / (2a)</div>
+                    <div class="formula">x = -${b} / (2 × ${a})</div>
+                    <div class="formula">x = ${-b} / ${2*a} = ${x.toFixed(4)}</div>
+                </div>`;
+                
+                solutionHTML += rootsHTML;
+                solutionHTML += `<div class="answer">✅ Ответ: x = ${x.toFixed(4)}</div>`;
+                
+            } else {
+                // Комплексные корни
+                const realPart = -b / (2 * a);
+                const imaginaryPart = Math.sqrt(-D) / (2 * a);
+                
+                rootsHTML = `<div class="step">
+                    <strong>Шаг 3: D < 0, два комплексных корня</strong>
+                    <div class="formula">x = (-b ± i√|D|) / (2a)</div>
+                    <div class="formula">x = (${-b} ± i√${-D}) / (2 × ${a})</div>
+                    <div class="formula">x = (${-b} ± i × ${Math.sqrt(-D).toFixed(4)}) / ${2*a}</div>
+                    <div class="formula">x = ${realPart.toFixed(4)} ± i × ${imaginaryPart.toFixed(4)}</div>
+                </div>`;
+                
+                solutionHTML += rootsHTML;
+                solutionHTML += `<div class="answer">✅ Ответ: x₁ = ${realPart.toFixed(4)} + ${imaginaryPart.toFixed(4)}i, x₂ = ${realPart.toFixed(4)} - ${imaginaryPart.toFixed(4)}i</div>`;
+            }
+            
+            solutionDiv.innerHTML = solutionHTML;
+        }
+        
+        // Функция для красивого отображения уравнения
+        function formatEquation(a, b, c) {
+            let equation = '';
+            
+            // Первый коэффициент
+            if (a === 1) equation += 'x²';
+            else if (a === -1) equation += '-x²';
+            else equation += `${a}x²`;
+            
+            // Второй коэффициент
+            if (b > 0) equation += ` + ${b === 1 ? '' : b}x`;
+            else if (b < 0) equation += ` - ${b === -1 ? '' : -b}x`;
+            
+            // Третий коэффициент
+            if (c > 0) equation += ` + ${c}`;
+            else if (c < 0) equation += ` - ${-c}`;
+            
+            return equation;
+        }
+        
+        // Решаем уравнение при загрузке
+        window.onload = solveEquation;
+    </script>
+</body>
+  </html>
